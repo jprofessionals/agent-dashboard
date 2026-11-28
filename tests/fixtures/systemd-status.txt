@@ -1,0 +1,18 @@
+Done
+```
+> systemctl --user status agent-sessions-tmux.service
+● agent-sessions-tmux.service - tmux server for agent-sessions windows
+     Loaded: loaded (/home/example/.config/systemd/user/agent-sessions-tmux.service; enabled; preset: enabled)
+     Active: active (running) since Tue 2026-10-13 07:45:33 CEST; 19s ago
+ Invocation: f9419c6e740044e6bd5620679e1981a5
+    Process: 636160 ExecStartPost=/nix/store/vr2p516dnydqs4kvr60mghc3hm0m3v74-agent-sessions-tmux-ready (code=exited, status=0/SUCCESS)
+   Main PID: 636159 (tmux: server)
+      Tasks: 1 (limit: 37987)
+     Memory: 1.5M (peak: 4.6M)
+        CPU: 26ms
+     CGroup: /user.slice/user-1000.slice/user@1000.service/app.slice/agent-sessions-tmux.service
+             └─636159 tmux -L agents -D
+
+Oct 13 07:45:33 example-host systemd[1623]: Starting tmux server for agent-sessions windows...
+Oct 13 07:45:33 example-host systemd[1623]: Started tmux server for agent-sessions windows.
+```

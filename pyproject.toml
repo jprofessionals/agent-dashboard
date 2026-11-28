@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-dashboard"
+dynamic = ["version"]
+description = "Live local dashboards for long agent sessions, with replies"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.11"
+dependencies = ["websockets>=14,<18"]
+
+[project.urls]
+Repository = "https://github.com/jprofessionals/agent-dashboard"
+Issues = "https://github.com/jprofessionals/agent-dashboard/issues"
+
+[project.scripts]
+agent-dashboard = "agent_dashboard.cli:main"
+dashboard-share = "agent_dashboard.share:main"
+
+[tool.setuptools]
+packages = ["agent_dashboard", "agent_dashboard.web"]
+
+[tool.setuptools.dynamic]
+version = {attr = "agent_dashboard.__version__"}
+
+[tool.setuptools.package-data]
+"agent_dashboard" = ["skill/SKILL.md"]
+"agent_dashboard.web" = ["*"]

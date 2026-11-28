@@ -1,0 +1,101 @@
+.interview{max-width:1240px;margin:auto;padding:32px 28px 48px;font-size:15px;line-height:1.6}
+.interview-top{padding-bottom:22px;border-bottom:1px solid var(--line)}
+.interview-top nav{font-size:13px;margin-bottom:20px;overflow-wrap:anywhere}
+.eyebrow{font-size:11px;letter-spacing:.12em;color:var(--muted);font-weight:650}
+.interview h1{font-size:29px;line-height:1.25;letter-spacing:-.025em;margin:10px 0}
+.interview h2{font-size:23px;line-height:1.35;margin:12px 0 22px;letter-spacing:-.015em}
+.interview h3{font-size:15px;margin:24px 0 6px}
+.interview p{margin:8px 0 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#connection{font-size:12px;color:var(--muted)}
+.interview-layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:36px;margin-top:28px;align-items:start}
+/* The aside fits the viewport and the list scrolls on its own, so scrolling
+   within the list never moves the selected question and the checkpoint stays
+   below the list (#43). Scrolling past either end of the list, or over a list
+   too short to scroll, moves the page as usual, so the end of the list and the
+   checkpoint come into view before the aside sticks. The padding keeps focus
+   outlines inside the scroller; scroll-padding keeps them clear of the edges
+   when an entry scrolls into view (revealEntry in interview.js uses the same 4px). */
+.interview-layout aside{position:sticky;top:20px;min-width:0;display:flex;flex-direction:column;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px)}
+#questions{display:grid;gap:8px;align-content:start;min-height:0;overflow-y:auto;padding:4px;scroll-padding:4px}
+.question-link{font:inherit;text-align:left;display:block;width:100%;padding:12px;background:transparent;border:1px solid transparent;color:var(--text);border-radius:6px;cursor:pointer;overflow-wrap:anywhere}
+.question-link:hover{background:var(--raise)}
+.question-link[aria-current="step"]{background:var(--accent-bg);border-color:var(--accent-line)}
+.question-link b{font-size:12px;color:var(--muted)}
+.question-link .question-label{display:block;line-height:1.4;margin:3px 0 7px}
+.question-link .question-state{font-size:11px}
+.question-state{display:inline-block;padding:2px 8px;border:1px solid var(--line);border-radius:20px;font-size:12px;line-height:1.5;color:var(--muted)}
+.question-state.saved,.question-state.conditional,.question-state.needs-clarification{color:var(--warn);border-color:var(--warn-line);background:var(--warn-bg)}
+.question-state.reviewed{color:var(--accent);border-color:var(--accent-line);background:var(--accent-bg)}
+#checkpoint{flex:none;border-top:1px solid var(--line);margin-top:20px;padding-top:16px;font-size:12px}
+#checkpoint .btn{width:100%;margin:8px 0;font-size:13px}
+#focus{min-width:0;padding:24px 28px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.question-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.recommendation{padding:12px 16px;border-left:3px solid var(--accent);background:var(--accent-bg);border-radius:0 5px 5px 0;margin:20px 0}
+.recommendation b{display:block;font-size:12px;color:var(--accent)}
+.recommendation p{margin:3px 0}
+.conditional-note,.archive-banner{padding:16px 20px;border:1px solid var(--warn-line);border-radius:6px;background:var(--warn-bg);margin:20px 0}
+.conditional-note p,.archive-banner p{margin-bottom:0}
+.interview .actions{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}
+.interview button,.interview select{font-family:inherit}
+.interview .btn{font-size:14px;padding:9px 14px;min-height:40px;white-space:normal}
+.interview button:disabled{opacity:.55;cursor:default}
+.interview .mode[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+.interview label{display:block;margin:12px 0 6px;font-size:13px;font-weight:600}
+.interview textarea,.interview input[type="text"],.interview select{font:inherit;width:100%;padding:10px 12px;color:var(--text);border:1px solid var(--line);border-radius:5px;background:var(--bg);min-width:0}
+.interview textarea{min-height:112px;resize:vertical;line-height:1.6}
+.choices{display:grid;gap:8px;border:0;padding:0;margin:16px 0}
+.choices legend{font-size:13px;color:var(--muted);margin-bottom:6px}
+.choices label{display:flex;gap:10px;align-items:start;border:1px solid var(--line);padding:12px 14px;border-radius:5px;margin:0;cursor:pointer;font-size:14px;font-weight:400;overflow-wrap:anywhere}
+.choices label:has(input:checked){border-color:var(--accent);background:var(--accent-bg)}
+.choices input{margin-top:5px;accent-color:var(--accent);flex-shrink:0}
+.choices small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+.composer-help{font-size:12px;color:var(--muted)}
+.interview details{border-top:1px solid var(--line);margin-top:24px;padding-top:14px}
+.interview summary{cursor:pointer;color:var(--muted);font-size:13px}
+.interview .question-context{margin:20px 0;padding:0;border:1px solid var(--accent-line);border-radius:6px;background:var(--accent-bg)}
+.question-context summary{padding:14px 16px;color:var(--accent);overflow-wrap:anywhere}
+.question-context summary strong{font-size:15px}
+.context-inventory,.context-prompt{display:block;margin-top:4px;color:var(--text)}
+.context-prompt{font-size:12px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.question-context[open] .context-prompt{display:none}
+.question-context summary:hover{background:var(--raise)}
+.question-context summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:5px}
+.context-body{padding:0 16px 16px;color:var(--text)}
+.interview pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 var(--mono)}
+.interview .code{margin:8px 0}
+/* Formatted text keeps the interview's reading rhythm; .interview p would otherwise win over .rich p. */
+.interview .rich p{margin:6px 0 10px}
+.interview .rich ul,.interview .rich ol{margin:6px 0 10px}
+.interview .rich>:last-child{margin-bottom:0}
+.exchange{margin:16px 0;padding-left:16px;border-left:2px solid var(--line);overflow-wrap:anywhere}
+.exchange header{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.exchange p{margin:6px 0 10px}
+.agent-response{background:var(--raise);padding:10px 14px;border-radius:5px;margin:10px 0}
+.agent-response .muted{font-size:12px}
+.reply-image{max-width:100%;max-height:260px;display:block;margin-top:8px}
+.saved-answer{margin:20px 0;padding:14px 16px;background:var(--raise);border:1px solid var(--line);border-radius:5px}
+.saved-answer p{margin:6px 0}
+#notice:not(:empty){border:1px solid var(--accent-line);background:var(--accent-bg);padding:10px 16px;border-radius:5px;margin:16px 0;font-size:13px}
+.interview footer{margin-top:32px;color:var(--muted);font-size:13px}
+.interview footer details{padding:18px 20px;border:1px solid var(--line);border-radius:6px;max-width:720px}
+.interview footer h3{margin-top:0}
+.archive-banner strong{display:block}
+.readonly{padding:12px 0;color:var(--muted);font-size:13px}
+.interview a,.interview li{overflow-wrap:anywhere}
+/* The refusal panel and manual copy reuse app.css; only fit them to the interview's scale. */
+.interview .reject{margin:14px 0 4px;padding:12px 16px;font-size:13.5px;max-width:none}
+.interview .reject p{margin:4px 0 8px}
+.interview .reject .acts{margin-top:10px}
+.interview .reject .acts .muted{flex:1 1 220px;font-size:12px}
+.interview .reject button.lnk{font-size:13px;min-height:24px}
+.interview .manualcopy{font-weight:400;margin-top:12px}
+.interview .manualcopy textarea{margin-top:6px;font:12px/1.5 var(--mono);min-height:160px}
+/* One column below 760px (also desktop zoom). The list keeps its own bounded
+   scroll, so the selected answer is never a whole list away. Its entries are
+   one per row at full width and flow as on desktop: ID line, label, status.
+   So a long label stays short enough to read with its status inside the
+   bounded list, and an ID of any length gets the whole row instead of a fixed
+   column (#43). An entry taller than the list still scrolls into view;
+   nothing is clipped. */
+@media(max-width:760px){.interview{padding:20px 16px 32px}.interview-layout{grid-template-columns:1fr;gap:20px;margin-top:20px}.interview-layout aside{position:static;display:block;max-height:none}#questions{grid-template-columns:1fr;gap:4px;max-height:max(12rem,40vh)}.question-link{padding:8px}.question-link .question-label{font-size:12px}.question-link .question-state{font-size:10px;padding:2px 5px}#checkpoint{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;margin-top:12px;padding-top:12px}#checkpoint .btn{width:auto;margin:0}#focus{padding:20px}.interview h1{font-size:25px}.interview h2{font-size:21px}}
+@media(max-width:390px){.interview{padding:16px 12px}.interview .actions .btn{flex:1}#focus{padding:16px}}

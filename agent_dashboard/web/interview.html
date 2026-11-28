@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Grill-me interview</title>
+<link rel="stylesheet" href="/static/app.css">
+<link rel="stylesheet" href="/static/interview.css">
+</head>
+<body class="interview">
+<header class="interview-top">
+  <nav id="breadcrumb" aria-label="Breadcrumb"><a href="/">All projects</a></nav>
+  <div class="eyebrow">GRILL-ME · DECISION INTERVIEW</div>
+  <h1 id="title">Loading interview…</h1>
+  <p id="goal" class="muted"></p>
+  <div id="connection" role="status">Connecting…</div>
+</header>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="session"></div>
+<div class="interview-layout">
+  <aside><nav id="questions" aria-label="Interview questions"></nav><div id="checkpoint"></div></aside>
+  <main id="focus" tabindex="-1" aria-label="Focused question"></main>
+</div>
+<footer id="ending"></footer>
+<script src="/static/secret-spans.js"></script>
+<script src="/static/text-format.js"></script>
+<script src="/static/interview-copy.js"></script>
+<script src="/static/interview.js"></script>
+</body>
+</html>

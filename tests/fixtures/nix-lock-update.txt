@@ -1,0 +1,25 @@
+probaly version drift?
+
+agent-dashboard main ❯ bash /tmp/agent-dashboard-activate-079d665.sh
+From git.example.invalid:example/configuration
+ * branch            master     -> FETCH_HEAD
+diff --git a/nix/home-manager/flake.lock b/nix/home-manager/flake.lock
+index b5ffadb..e59dee5 100644
+--- a/nix/home-manager/flake.lock
++++ b/nix/home-manager/flake.lock
+@@ -7,11 +7,11 @@
+         ]
+       },
+       "locked": {
+-        "lastModified": 1791909222,
+-        "narHash": "sha256-d5hXLCwU/lTW10db6g0UzTuZ/xcOIvDjKRsiYWVqMZg=",
++        "lastModified": 1792357366,
++        "narHash": "sha256-mLUmugBOdVlk2H5C+91m994xq+DUIYap+Fg+qktT0gQ=",
+         "ref": "main",
+-        "rev": "88acfe9f8fed795b36aae1827247948cdf05ef3a",
+-        "revCount": 60,
++        "rev": "079d665fb43cfcbd93e2eac3839ddbf2b24a6aa0",
++        "revCount": 62,
+         "type": "git",
+         "url": "ssh://git@git.example.invalid/example/agent-dashboard.git"
+       },

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>io.github.jprofessionals.agent-dashboard</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/ABSOLUTE/USER/HOME/.local/bin/agent-dashboard</string>
+        <string>serve</string>
+    </array>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>XDG_CONFIG_HOME</key>
+        <string>/ABSOLUTE/CONFIG/ROOT</string>
+        <key>XDG_STATE_HOME</key>
+        <string>/ABSOLUTE/STATE/ROOT</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/ABSOLUTE/USER/HOME/Library/Logs/agent-dashboard.log</string>
+    <key>StandardErrorPath</key>
+    <string>/ABSOLUTE/USER/HOME/Library/Logs/agent-dashboard.error.log</string>
+</dict>
+</plist>

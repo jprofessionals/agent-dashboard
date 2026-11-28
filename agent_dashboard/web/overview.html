@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Dashboards</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <nav id="breadcrumb" aria-label="Breadcrumb"></nav>
+  <h1 id="h-title">Projects</h1>
+  <div class="feed"><span class="srv" id="srv">connecting</span><span class="msg" id="msg"></span></div>
+</header>
+<div class="dashboard-meta" id="viewer"></div>
+<section class="p"><div class="body" id="rows"></div>
+  <div class="pi-host" id="project-info" hidden></div>
+  <div class="body" id="rows-tail"></div></section>
+<script src="/static/secret-spans.js"></script>
+<script src="/static/project-info.js"></script>
+<script src="/static/overview.js"></script>
+</body>
+</html>

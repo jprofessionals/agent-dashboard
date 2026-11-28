@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Dashboard</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <nav id="breadcrumb" aria-label="Breadcrumb"></nav>
+  <h1 id="h-title">Dashboard</h1>
+  <div class="feed" id="feed"><a class="home" href="/">All dashboards</a><span id="feed-upd">Waiting for status</span><span class="srv" id="srv">connecting</span><span class="msg" id="feed-msg"></span></div>
+</header>
+<div id="dashboard-meta" class="dashboard-meta"></div>
+
+<div class="inbox-status" id="delivery-status" role="status"></div>
+<div class="alertbar" id="alert" role="alert" hidden></div>
+<section class="since" id="since" aria-label="Since your last visit" hidden></section>
+<div class="pi-host" id="project-info" hidden></div>
+
+<section class="p queue" id="q" aria-labelledby="q-h">
+  <h2 id="q-h">Needs you <span class="badge zero" id="q-n">0</span></h2>
+  <div class="body"></div>
+</section>
+
+<div class="pair stack" id="blockers" hidden>
+  <section class="p" id="p-stuck"><h2>Stuck <span class="n"></span></h2><div class="body"></div></section>
+  <section class="p" id="p-waiting"><h2>Waiting on others <span class="n"></span></h2><div class="body"></div></section>
+</div>
+
+<section class="p notebox" id="note">
+  <h2>Message the agent</h2>
+  <div class="body"></div>
+</section>
+
+<div class="stack" id="grid" hidden>
+  <section class="p" id="p-tasks"><h2>Tasks <span class="n"></span></h2><div class="body"></div></section>
+  <div class="stack" id="panels"></div>
+  <section class="p" id="p-deliv"><h2>Deliverables <span class="n"></span></h2><div class="body"></div></section>
+  <section class="p" id="p-events"><h2>Events <span class="n"></span></h2><div class="body"></div></section>
+  <section class="p" id="p-discussions" hidden><h2>Discussions <span class="n"></span></h2><div class="body"></div></section>
+  <section class="p" id="p-other" hidden><h2>Other data <span class="n"></span></h2><div class="body"></div></section>
+</div>
+
+<section class="p" id="p-access" hidden><h2>Access <span class="n"></span></h2><div class="body"></div></section>
+
+<script src="/static/secret-spans.js"></script>
+<script src="/static/text-format.js"></script>
+<script src="/static/project-info.js"></script>
+<script src="/static/dashboard.js"></script>
+</body>
+</html>

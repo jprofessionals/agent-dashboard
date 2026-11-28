@@ -1,0 +1,11 @@
+prune tests
+prune reference
+prune .dashboard
+prune .agent-mail
+prune .serena
+global-exclude __pycache__ *.py[cod]
+include CHANGELOG.md
+include docs/install.md docs/release-notes.md docs/multiuser.md docs/replies.md
+include docs/cards-and-format.md docs/development.md docs/project-info.md
+recursive-include contrib *.service *.plist
+include LICENSE

@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "title": "Project information",
+  "projectInfo": {
+    "handover": "Register acme-shop/project-info in the same folder with your role and goal (agent-dashboard register). Read every card, check the Verified lines, then publish an updated status. Do not copy this content into work dashboards; link to /p/acme-shop/ instead.",
+    "cards": [
+      {
+        "id": "environment",
+        "title": "Environments and where things run",
+        "summary": "Two environments. Staging is a single Linux VM running the API as a user service; production is a managed container platform operated by the hosting team.",
+        "context": {
+          "host": "staging-shop-01 (staging); managed platform (production)",
+          "account": "shop",
+          "workdir": "/srv/shop/current",
+          "connection": "staging: shell on the host; production: hosting console only"
+        },
+        "links": [
+          {
+            "label": "Repository (self-hosted Git)",
+            "url": "https://git.example.invalid/acme/shop",
+            "kind": "repo"
+          },
+          {
+            "label": "Issue tracker",
+            "url": "https://tracker.example.invalid/projects/shop/issues",
+            "kind": "issues"
+          },
+          {
+            "label": "Architecture overview",
+            "url": "https://git.example.invalid/acme/shop/-/blob/main/docs/architecture.md",
+            "kind": "docs"
+          },
+          {
+            "label": "Model card: recommendation model v3",
+            "url": "https://models.example.invalid/acme/recommender/v3",
+            "kind": "model"
+          }
+        ],
+        "facts": [
+          {
+            "text": "Staging host: staging-shop-01 (Linux, x86_64). The API runs as the user `shop` under a systemd user service `shop-api.service`.",
+            "source": "deploy/staging/README.md and the unit file deploy/staging/shop-api.service"
+          },
+          {
+            "text": "Working directory on staging: /srv/shop/current (a symlink to the deployed release).",
+            "source": "deploy/staging/shop-api.service, WorkingDirectory="
+          },
+          {
+            "text": "Production is deployed by the hosting team from tagged releases; the project team has read-only access to its logs through the hosting console.",
+            "source": "docs/architecture.md, section Deployment"
+          }
+        ],
+        "instructions": [
+          {
+            "text": "Reach staging the way your organisation provides host access (jump host, VPN or console). This guide does not assume a specific method.",
+            "source": "derived; the agent had no host access"
+          }
+        ],
+        "uncertainty": "The staging hostname comes from the deployment README and was not resolved by the agent."
+      },
+      {
+        "id": "prerequisites",
+        "title": "Prerequisites before checking anything",
+        "summary": "A shell on the staging host as a user who may run `systemctl --user` for `shop`, or membership in the hosting console's project group for production.",
+        "context": {
+          "host": "staging-shop-01",
+          "account": "shop (via the deploy user)",
+          "workdir": "/srv/shop/current",
+          "connection": "shell on the host, by your organisation's access method"
+        },
+        "facts": [
+          {
+            "text": "Staging checks need `systemctl` and `journalctl` for the `shop` user's session; the deploy user has `loginctl enable-linger` set.",
+            "source": "deploy/staging/README.md"
+          },
+          {
+            "text": "Production logs are read in the hosting console under project acme-shop; no shell access exists.",
+            "source": "docs/architecture.md"
+          }
+        ],
+        "instructions": [
+          {
+            "text": "If you are not the `shop` user, run the checks below with the account your organisation uses for service inspection; `sudo -u shop` is one option where it is permitted.",
+            "source": "derived from the unit's User= setting; not tried"
+          }
+        ]
+      },
+      {
+        "id": "health-check",
+        "title": "Is the staging API up?",
+        "summary": "One service-state command and one local HTTP probe. Both were run on 2026-10-20 on staging-shop-01 and behaved as described.",
+        "context": {
+          "host": "staging-shop-01",
+          "account": "shop (via the deploy user)",
+          "workdir": "/srv/shop/current",
+          "connection": "shell on the host, by your organisation's access method"
+        },
+        "commands": [
+          {
+            "label": "Service state",
+            "command": "systemctl --user status shop-api.service",
+            "interpretation": "`Active: active (running)` with a recent start time means the API process is up. `activating (auto-restart)` means it keeps crashing; read the log command next.",
+            "limits": "Says nothing about the reverse proxy or TLS in front of it."
+          },
+          {
+            "label": "Local health probe",
+            "command": "curl -sS http://127.0.0.1:8080/healthz",
+            "interpretation": "`{\"status\":\"ok\",\"db\":\"ok\"}` means the API answers and reaches its database. `db` anything else: the database or its credentials are the problem, not the API.",
+            "limits": "Loopback only; a failure from outside the host can still be the proxy."
+          }
+        ],
+        "verified": {
+          "at": "2026-10-20T14:02:00+02:00",
+          "scope": "Both commands run on staging-shop-01 as the deploy user; service was active, probe returned status ok.",
+          "of": [
+            "systemctl --user status shop-api.service",
+            "curl -sS http://127.0.0.1:8080/healthz"
+          ],
+          "context": {
+            "host": "staging-shop-01",
+            "account": "shop (via the deploy user)",
+            "workdir": "/srv/shop/current",
+            "connection": "shell on the host, by your organisation's access method"
+          }
+        }
+      },
+      {
+        "id": "logs",
+        "title": "Reading the logs",
+        "summary": "Staging logs are in the user journal; production logs are in the hosting console.",
+        "context": {
+          "host": "staging-shop-01",
+          "account": "shop (via the deploy user)",
+          "workdir": "/srv/shop/current",
+          "connection": "shell on the host, by your organisation's access method"
+        },
+        "commands": [
+          {
+            "label": "Last 200 staging log lines",
+            "command": "journalctl --user -u shop-api.service -n 200 --no-pager",
+            "interpretation": "Lines starting with `ERROR db:` point at the database connection; `WARN ratelimit` is expected under load tests and harmless.",
+            "limits": "The journal rotates; lines older than roughly a week are gone."
+          }
+        ],
+        "instructions": [
+          {
+            "text": "For production, open the hosting console, project acme-shop, Logs, and filter on the `shop-api` container.",
+            "source": "docs/architecture.md; not tried by the agent (no console access)"
+          }
+        ],
+        "uncertainty": "The journal retention period is an estimate from the default configuration.",
+        "verified": {
+          "at": "2026-10-20T14:05:00+02:00",
+          "scope": "The journal command was run once on staging-shop-01; it printed the expected format.",
+          "of": [
+            "journalctl --user -u shop-api.service -n 200 --no-pager"
+          ],
+          "context": {
+            "host": "staging-shop-01",
+            "account": "shop (via the deploy user)",
+            "workdir": "/srv/shop/current",
+            "connection": "shell on the host, by your organisation's access method"
+          }
+        }
+      },
+      {
+        "id": "secrets-and-config",
+        "title": "Configuration and secrets",
+        "summary": "Configuration is an environment file; secrets live in the operator's secret store, never here.",
+        "context": {
+          "host": "staging-shop-01",
+          "account": "shop (via the deploy user)",
+          "workdir": "/srv/shop/current",
+          "connection": "shell on the host, by your organisation's access method"
+        },
+        "facts": [
+          {
+            "text": "The unit loads /etc/shop/shop-api.env (EnvironmentFile=). It names the database host and port and the path of the secrets file.",
+            "source": "deploy/staging/shop-api.service"
+          },
+          {
+            "text": "Database credentials are stored in the team's SOPS-managed file secrets/staging.yaml and decrypted at deploy time.",
+            "source": "deploy/staging/README.md"
+          }
+        ],
+        "instructions": [
+          {
+            "text": "To check a setting, read the environment file; to rotate a secret, follow the SOPS procedure in the deployment README. Never paste secret values into this dashboard or a request.",
+            "source": "deploy/staging/README.md"
+          }
+        ]
+      }
+    ]
+  }
+}

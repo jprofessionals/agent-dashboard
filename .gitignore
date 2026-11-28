@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+/result
+/result-*
+.serena/
+.dashboard/
+build/
+dist/
+.worktrees/
