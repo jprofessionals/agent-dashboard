@@ -94,6 +94,40 @@ class CodexWatchTest(unittest.TestCase):
             if writer is not None:
                 os.close(writer)
 
+    def start_with_cgroup(self, cgroup, systemd_run):
+        # Stop at Popen: only the launch command and the warning matter here.
+        args = cli.build_parser().parse_args(["codex-watch", "start", "--id", "test/main",
+                                              "--thread", self.thread])
+        with mock.patch.object(codex_watch, "cgroup", return_value=cgroup), \
+                mock.patch.object(codex_watch.sys, "platform", "linux"), \
+                mock.patch.object(codex_watch.shutil, "which", return_value=systemd_run), \
+                mock.patch.object(codex_watch.subprocess, "Popen", side_effect=OSError("synthetic")) as popen, \
+                contextlib.redirect_stderr(io.StringIO()) as errors, \
+                self.assertRaises(OSError):
+            codex_watch.command(args)
+        return popen.call_args.args[0], errors.getvalue()
+
+    def test_worker_starts_in_its_own_user_scope(self):
+        # T3 Code stops each turn's scope; a new session alone stays in it (#1).
+        t3 = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/t3code-claude-1.scope"
+        launched, warning = self.start_with_cgroup(t3, "/usr/bin/systemd-run")
+        unit = "--unit=agent-dashboard-watch-" + os.path.basename(self.base)[:16]
+        self.assertEqual(launched[:6], ["systemd-run", "--user", "--scope", "--collect", "--quiet", unit])
+        self.assertEqual(launched[6:9], [sys.executable, "-P", "-m"])
+        self.assertEqual(warning, "")
+
+    def test_without_user_manager_starts_directly_and_warns_inside_t3(self):
+        cases = {"0::/user.slice/user-1000.slice/user@1000.service/app.slice/t3code-claude-1.scope": None,
+                 "0::/system.slice/t3code-claude-1.scope": "/usr/bin/systemd-run"}
+        for cgroup, systemd_run in cases.items():
+            with self.subTest(cgroup=cgroup):
+                launched, warning = self.start_with_cgroup(cgroup, systemd_run)
+                self.assertEqual(launched[:3], [sys.executable, "-P", "-m"])
+                self.assertIn("stops when T3 Code", warning)
+        launched, warning = self.start_with_cgroup("0::/", None)
+        self.assertEqual(launched[0], sys.executable)
+        self.assertEqual(warning, "")
+
     def test_timeout_does_not_send_or_rearm(self):
         self.assertEqual(self.work(), 3)
         self.server.call.assert_not_called()

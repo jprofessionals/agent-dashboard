@@ -879,8 +879,11 @@ Session waiting has no clock deadline and still checks that the thread is
 loaded and accepts input. Stop the helper when this dashboard's work is
 finished. It cannot restart a closed client.
 
-**T3 Code (including Codex inside T3):** use `t3-watch`, not the Codex
-App Server helper. `CODEX_THREAD_ID` is not the T3 conversation UUID.
+**T3 Code (Claude Code or Codex inside T3):** use `t3-watch`, not the
+Claude background `watch` or the Codex App Server helper. T3 runs each agent
+session in its own systemd scope and stops it, and a background `watch` dies
+with the session that would receive its result. `CODEX_THREAD_ID` is not the
+T3 conversation UUID.
 Create one enabled webhook task with T3 `schedule_task`, explicitly bound to
 the current conversation. Its fixed prompt must identify the dashboard and
 any nondefault CLI/XDG roots, require `pending --full`, handling and ack per
@@ -911,6 +914,16 @@ available, report automatic delivery unavailable and use manual checks.
 Session mode cannot detect T3 conversation closure: stop the watcher and
 disable/delete its task when this work ends. Archive/folder changes and
 explicit stop still terminate local waiting.
+
+**Check a detached watcher each turn.** `codex-watch` and `t3-watch` workers
+outlive your turn. On Linux with a systemd user manager each starts in its
+own user scope, `agent-dashboard-watch-<key>.scope`, so stopping the client's
+session scope does not stop it; without one, `start` warns on stderr when it
+runs inside a T3 Code session. At the start of each turn in which a watcher
+you armed should still be listening, run its `status` once. `running: false`
+with `interrupted` or `error` means the wake-up path is broken: tell the
+operator, run `pending --full`, and re-arm at most once after you know why it
+stopped. Never re-arm in a loop.
 
 If the client cannot support its path, report that automatic wake-up is
 unavailable and ask the operator to prompt the agent after replying. Codex

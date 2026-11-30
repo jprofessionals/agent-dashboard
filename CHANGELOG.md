@@ -3,6 +3,16 @@
 Issue and pull request numbers (`#NN`) in entries before 0.2.0rc7 refer to the
 project's earlier private tracker, not to this repository's issues.
 
+## Unreleased
+
+- Reply watchers started with `codex-watch` or `t3-watch` survive the end of a
+  T3 Code agent session (#1). On Linux with a systemd user manager the worker
+  now runs in its own user scope, `agent-dashboard-watch-<key>.scope`, instead
+  of the caller's scope, which T3 stops. Without one, `start` warns inside a T3
+  scope and `doctor` reports where watchers run. The skill now tells Claude Code
+  inside T3 to use `t3-watch`, and every agent to check a detached watcher's
+  `status` once per turn and report `interrupted` instead of re-arming in a loop.
+
 ## 0.2.0rc7 — 2026-11-28
 
 First open-source release. The repository is published fresh, without its

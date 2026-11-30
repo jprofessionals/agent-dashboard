@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import select
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -118,6 +119,19 @@ def worker_environment():
     return env
 
 
+def cgroup():
+    try:
+        with open("/proc/self/cgroup", encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def scope_available():
+    # A user manager owns our cgroup, so it can give the worker a scope of its own.
+    return sys.platform == "linux" and bool(shutil.which("systemd-run")) and "/user@" in cgroup()
+
+
 def startup_result(reader, process, errors):
     deadline = time.monotonic() + RPC_TIMEOUT * 3
     data = b""
@@ -178,6 +192,16 @@ def command(args):
     # in the invocation directory would shadow this installation (#73).
     command = [sys.executable, "-P", "-m", "agent_dashboard.codex_watch", args.id, thread,
                str(args.max) if args.max is not None else "session", args.socket or ""]
+    # A new session leaves the caller's process group, not its cgroup. T3 Code
+    # stops the scope of the agent session that armed us, which would kill the
+    # worker too (#1). `systemd-run --scope` execs in place, so the pid and the
+    # startup pipe stay the same.
+    if scope_available():
+        command[:0] = ["systemd-run", "--user", "--scope", "--collect", "--quiet",
+                       f"--unit=agent-dashboard-watch-{os.path.basename(base)[:16]}"]
+    elif "/t3code-" in cgroup():
+        print("Warning: no systemd user manager to give this watcher its own scope; "
+              "it stops when T3 Code stops this agent session.", file=sys.stderr)
     # A startup pipe reports readiness/errors; no model polls the detached worker.
     reader, writer = os.pipe()
     process = None
