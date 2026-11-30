@@ -216,7 +216,7 @@ separate setup: see [projects, access and sharing](docs/multiuser.md).
 | Skip one project (Claude Code) | Add `{"skillOverrides": {"dashboard": "off"}}` to `<project>/.claude/settings.local.json` yourself |
 | Skip one project (Codex) | Put a line saying so in the project's `AGENTS.md`. The agent follows this; nothing enforces it |
 | Turn the skill off everywhere (Codex) | Add `[[skills.config]]` with `name = "dashboard"` and `enabled = false` to `~/.codex/config.toml` yourself, then restart Codex. This covers every copy with that name. If several entries match a skill, the last one wins |
-| Stop a watcher | Claude Code: stop its background task. Codex: `agent-dashboard codex-watch stop --id <id>` |
+| Stop a watcher | Claude Code: stop its background task. Codex: `agent-dashboard codex-watch stop --id <id>`. T3 Code: `agent-dashboard t3-watch stop --id <id> --thread <T3-UUID>` |
 | Finish a dashboard | `agent-dashboard archive --id <id>`, which keeps its folder |
 | Finish a grill-me interview | **Archive session** in the browser, or `agent-dashboard discussion archive --id <id> --outcome stopped-early --note "..."` |
 | Stop the service | Ctrl-C in its terminal, or stop the user service as the guide describes |

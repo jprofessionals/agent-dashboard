@@ -816,7 +816,8 @@ Starting the watcher and handling a reply still consume tokens. Never keep
 an idle agent alive with repeated tool calls, sleeps, or scheduled model
 turns just to check for replies. Never wrap the watcher in a shell loop.
 
-**Claude Code:** use managed background Bash (`run_in_background: true`):
+**Claude Code (not inside T3 Code):** use managed background Bash
+(`run_in_background: true`):
 
 ```sh
 agent-dashboard watch --id <id> --max session
