@@ -104,9 +104,11 @@ separately. See [skill section 4](../agent_dashboard/skill/SKILL.md#4-wait-witho
 ### T3 Code
 
 Choose the delivery helper for the client that owns the conversation: Claude
-Code uses background `watch`, native Codex uses `codex-watch`, and Codex running
-inside T3 Code uses `t3-watch`. Do not infer a T3 conversation from
-`CODEX_THREAD_ID` or resume a thread in another App Server to make it work.
+Code uses background `watch`, native Codex uses `codex-watch`, and Claude Code
+or Codex running inside T3 Code uses `t3-watch`. T3 runs each agent session in
+a transient systemd scope and stops it; a Claude background `watch` dies with
+that session, which is also the one it would notify. Do not infer a T3
+conversation from `CODEX_THREAD_ID` or resume a thread in another App Server to make it work.
 Use one transport for a dashboard/conversation at a time; switching means
 stopping the previous watcher before starting the replacement.
 
@@ -157,6 +159,25 @@ The same bounded default, duplicate-start guard, cancellation and dashboard
 archive/folder checks apply. `--max session` removes the time limit but cannot
 observe T3 conversation closure; stop the watcher and disable/delete the T3
 task when this dashboard's work ends. No automatic restart after reboot.
+
+### Worker lifetime
+
+`codex-watch` and `t3-watch` start their worker in a new session. That leaves
+the caller's process group but not its cgroup, and T3 Code stops the cgroup
+scope of an agent session, which would stop the worker with it. On Linux,
+when `systemd-run` is on `PATH` and a systemd user manager owns the caller's
+cgroup, the worker therefore starts through
+`systemd-run --user --scope --collect` in its own unit,
+`agent-dashboard-watch-<first 16 characters of the watcher key>.scope`.
+`systemctl --user list-units 'agent-dashboard-watch-*'` lists running workers.
+Without a user manager (macOS, containers, Nix build sandboxes) the worker
+starts as before. `start` then warns on stderr when it runs inside a T3 Code
+scope, and `doctor` reports which of the two applies. Whether T3 Code on macOS
+stops a finished session's processes the same way is not known.
+
+The skill tells agents to run `status` once at the start of each turn while a
+watcher should be listening, and to report `interrupted` as a broken wake-up
+path instead of re-arming in a loop.
 
 ### Delivery availability
 

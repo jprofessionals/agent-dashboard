@@ -8,7 +8,7 @@ import threading
 import unittest
 from unittest import mock
 
-from agent_dashboard import __version__, cli, config, doctor, registry, server
+from agent_dashboard import __version__, cli, codex_watch, config, doctor, registry, server
 
 
 class DoctorTest(unittest.TestCase):
@@ -133,6 +133,24 @@ class DoctorTest(unittest.TestCase):
             code, output = self.run_doctor()
         self.assertEqual(code, 1)
         self.assertIn("exceeds the portable 103-byte limit", output)
+
+    def test_doctor_reports_where_reply_watchers_run(self):
+        self.start_server()
+        user = "0::/user.slice/user-1000.slice/user@1000.service/app.slice/"
+        cases = (
+            (user + "t3code-claude-1.scope", "/usr/bin/systemd-run", "[ok] Reply watchers: start in their own"),
+            (user + "t3code-claude-1.scope", None, "[warn] Reply watchers: no systemd user manager"),
+            ("0::/", None, "[ok] Reply watchers: start as detached processes"),
+        )
+        for cgroup, systemd_run, expected in cases:
+            with self.subTest(expected=expected), \
+                    mock.patch.object(codex_watch, "cgroup", return_value=cgroup), \
+                    mock.patch.object(codex_watch.sys, "platform", "linux"), \
+                    mock.patch.object(doctor.shutil, "which",
+                                      side_effect=lambda name: systemd_run if name == "systemd-run" else None):
+                code, output = self.run_doctor()
+            self.assertEqual(code, 0, output)
+            self.assertIn(expected, output)
 
     def test_doctor_redacts_home(self):
         self.start_server()

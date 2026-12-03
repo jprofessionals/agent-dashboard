@@ -7,6 +7,7 @@ Locally the bootstrap reproduces console-script sys.path injection.
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -122,6 +123,36 @@ class PackagedWatchTest(unittest.TestCase):
         state = delivery.read(self.entry)
         self.assertEqual(state["state"], "unavailable")
         self.assertIn("No such file", state["reason"])
+
+    @unittest.skipUnless(codex_watch.scope_available(), "needs a systemd user manager")
+    def test_worker_survives_when_the_callers_scope_stops(self):
+        # T3 Code runs each agent session in a transient scope and stops it (#1).
+        # Arm a T3 watcher from inside such a scope, stop the scope, and the
+        # worker must keep running in its own scope.
+        binding = self.root / "t3-binding.json"
+        binding.write_text(json.dumps({"url": "http://127.0.0.1:9/hook", "threadId": self.thread}))
+        binding.chmod(0o600)
+        t3 = ["t3-watch", "--id", "test/main", "--thread", self.thread]
+        self.addCleanup(lambda: subprocess.run(self.command + [t3[0], "stop", *t3[1:]], env=self.env,
+                                               cwd=self.root, capture_output=True, timeout=35))
+        turn = f"agent-dashboard-test-turn-{uuid.uuid4().hex[:12]}.scope"
+        start = shlex.join(self.command + [t3[0], "start", *t3[1:], "--webhook-file", str(binding),
+                                           "--max", "session"])
+        session = subprocess.Popen(["systemd-run", "--user", "--scope", "--collect", "--quiet", f"--unit={turn}",
+                                    "sh", "-c", start + "; exec sleep 60"],
+                                   cwd=self.root, env=self.env, stdout=subprocess.PIPE, text=True)
+        self.addCleanup(session.wait, timeout=10)
+        self.addCleanup(subprocess.run, ["systemctl", "--user", "stop", turn], capture_output=True)
+        self.assertEqual(json.loads(session.stdout.readline())["state"], "watching")
+        session.stdout.close()
+        subprocess.run(["systemctl", "--user", "stop", turn], check=True, timeout=20)
+        self.assertIsNotNone(session.wait(timeout=10))
+        time.sleep(.5)
+        status = json.loads(subprocess.run(self.command + [t3[0], "status", *t3[1:]], env=self.env, cwd=self.root,
+                                           capture_output=True, text=True, timeout=35).stdout)
+        self.assertEqual((status["state"], status["running"]), ("watching", True), status)
+        with open(f"/proc/{status['pid']}/cgroup", encoding="utf-8") as cgroup:
+            self.assertIn("/agent-dashboard-watch-", cgroup.read())
 
     @unittest.skipUnless(os.environ.get("AGENT_DASHBOARD_UPGRADE_WHEEL"), "opt-in same-venv wheel upgrade")
     def test_in_place_upgrade_delivers_or_reports_visible_failure(self):

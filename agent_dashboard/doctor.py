@@ -106,6 +106,15 @@ def run(user=None):
     report("fail" if size > 103 else "ok" if os.path.exists(socket) else "warn",
            f"Codex socket: {socket} ({'exists' if os.path.exists(socket) else 'missing'}; {size} bytes)"
            + ("; exceeds the portable 103-byte limit" if size > 103 else ""))
+    from . import codex_watch
+
+    if codex_watch.scope_available():
+        report("ok", "Reply watchers: start in their own systemd user scope")
+    elif "/t3code-" in codex_watch.cgroup():
+        report("warn", "Reply watchers: no systemd user manager; a watcher started here "
+                       "stops when T3 Code stops this agent session")
+    else:
+        report("ok", "Reply watchers: start as detached processes")
     sharing = sys.platform == "linux" and bool(shutil.which("systemctl") and shutil.which("caddy"))
     report("ok" if sharing else "warn", "Sharing: " + ("available" if sharing else "unavailable (requires Linux, systemctl and Caddy)"))
     _report_setup(report)
